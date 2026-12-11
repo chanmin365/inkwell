@@ -1,0 +1,48 @@
+# INKWELL 내 자료실 — docker compose up -d --build
+# web(정적 React + /api 프록시) · api · worker. DB는 SQLite(원본 볼륨 옆 data 볼륨), 로컬 AI는 맥의 gpt-oss(호스트)를 worker만 호출.
+name: inkwell
+services:
+  api:
+    build: ./backend
+    env_file: [.env]
+    environment:
+      INKWELL_DATA: /data
+      INKWELL_TEMP: /temp
+      INKWELL_ALLOWED_HOSTS: localhost,127.0.0.1,api
+      INKWELL_SECRETS: /secrets
+      INKWELL_EMBED_URL: http://embed:8100
+    volumes: [data:/data, temp:/temp, secrets:/secrets]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen(urllib.request.Request('http://localhost:8000/api/v1/health',headers={'Host':'localhost'}))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+  worker:
+    build: ./backend
+    command: ["python", "-m", "inkwell.bootstrap.worker"]
+    env_file: [.env]
+    environment:
+      INKWELL_DATA: /data
+      INKWELL_TEMP: /temp
+      INKWELL_SECRETS: /secrets
+      INKWELL_EMBED_URL: http://embed:8100
+    volumes: [data:/data, temp:/temp, secrets:/secrets]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      api: {condition: service_healthy}   # api가 마이그레이션을 끝낸 뒤 시작
+    restart: unless-stopped
+  embed:    # 의미 검색 임베더: BAAI/bge-m3 공식 ONNX를 컨테이너 안에서 실행(Ollama·외부 키 없음). 모델은 빌드 때 받아 둠
+    build: ./embed
+    restart: unless-stopped
+  web:
+    build: ./frontend
+    ports: ["127.0.0.1:${WEB_PORT:-8080}:80"]
+    depends_on:
+      api: {condition: service_healthy}
+    restart: unless-stopped
+volumes:
+  data: {}    # DB + 원본(백업 대상)
+  temp: {}    # 임시 검색 입력·공고 분석(백업 제외, TTL 1시간)
+  secrets: {} # ChatGPT 연동 토큰(0600, 백업·Git 제외). 연결 해제하면 지워짐

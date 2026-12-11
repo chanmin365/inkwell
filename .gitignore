@@ -1,0 +1,22 @@
+# secrets / local config
+.env
+*.key
+*.pem
+# data, backups, deploy bundles, review material
+backups/
+.deploy/
+검수폴더/
+captures/
+data/
+*.db
+*.db-*
+*.sqlite*
+# build / deps / caches
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.DS_Store
+.impeccable/

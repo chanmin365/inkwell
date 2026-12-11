@@ -1,0 +1,13 @@
+# 컨테이너 안에서만 설치된다(호스트에 Python 설치 불필요)
+starlette==0.47.3
+uvicorn==0.35.0
+python-multipart==0.0.20
+numpy==2.2.6
+pillow==11.3.0
+pypdfium2==4.30.0
+openpyxl==3.1.5
+python-docx==1.2.0
+python-pptx==1.0.2
+olefile==0.47
+playwright==1.47.0
+pytest==8.4.1

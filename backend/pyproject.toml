@@ -1,0 +1,10 @@
+[project]
+name = "inkwell"
+version = "0.1.0"
+description = "INKWELL 내 자료실 — 개인 자료 검색엔진 (PRD/SRS v1.5)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+markers = ["integration: 실제 바이너리(tesseract 등)가 필요한 시험"]
